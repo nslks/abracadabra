@@ -62,7 +62,8 @@ Open the folder in VS Code / Codespaces and choose *Reopen in Container*. Inside
 
 ### Prebuilt image
 
-Every push to `main` publishes `ghcr.io/nslks/abracadabra:latest` (amd64 + arm64):
+Images for amd64 + arm64 are published to GHCR: every push to `main` as `sha-<commit>`,
+every release as `vX.Y.Z` and `latest`.
 
 ```bash
 ABRA_IMAGE=ghcr.io/nslks/abracadabra:latest bin/abra build keychain
