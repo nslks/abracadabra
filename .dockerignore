@@ -1,0 +1,4 @@
+.git
+models
+**/out
+**/__pycache__

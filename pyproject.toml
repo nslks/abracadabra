@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abracadabra"
+version = "0.1.0"
+description = "Describe it, get a printable part: agent-friendly parametric CAD for FDM printers."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["build123d>=0.13,<0.14", "trimesh>=5", "matplotlib>=3.9"]
+
+[project.scripts]
+abra = "abracadabra.cli:main"
+
+[tool.setuptools]
+packages = ["abracadabra"]
+
+[tool.setuptools.package-data]
+abracadabra = ["printers/*.toml", "template/*.py"]

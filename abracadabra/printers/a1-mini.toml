@@ -1,0 +1,30 @@
+# Bambu Lab A1 mini with AMS lite.
+# Rule values are FDM defaults for a 0.4 mm nozzle; tune them after test prints.
+name = "Bambu Lab A1 mini"
+
+[build_volume]   # mm
+x = 180
+y = 180
+z = 180
+
+[nozzle]
+diameter = 0.4
+layer_height = 0.2
+
+[colors]
+max = 4          # one AMS lite = 4 filament slots
+
+[material]
+name = "PLA"
+density = 1.24   # g/cm³
+
+[rules]          # mm
+min_wall = 1.2           # 3 perimeters
+min_feature = 0.8        # thinnest standalone detail
+min_text_stroke = 0.6
+max_overhang_deg = 45
+max_bridge = 10
+hole_compensation = 0.2  # printed holes come out smaller; add this to diameters
+clearance_press = 0.1
+clearance_snug = 0.2
+clearance_loose = 0.4

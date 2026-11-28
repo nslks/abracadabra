@@ -1,0 +1,6 @@
+# Generated files – rebuild with `bin/abra build <model>`
+models/**/out/
+__pycache__/
+*.egg-info/
+build/
+.DS_Store
