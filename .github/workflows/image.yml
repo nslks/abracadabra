@@ -1,56 +1,75 @@
-name: image
+name: Container image
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  test:
+    name: Build every model
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: docker/setup-qemu-action@v3
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
-
-      - name: Build image for tests
-        uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v6
         with:
           context: .
           load: true
           tags: abracadabra:test
-
-      - name: Build every model
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build models
         run: |
           docker run --rm -v "$PWD:/work" abracadabra:test python -m abracadabra doctor
           for m in models/*/model.py; do
             docker run --rm -v "$PWD:/work" abracadabra:test python -m abracadabra build "$(basename "$(dirname "$m")")"
           done
-
       - uses: actions/upload-artifact@v4
         with:
           name: models
           path: models/*/out/
 
-      - name: Log in to GHCR
-        if: github.event_name == 'push'
-        uses: docker/login-action@v3
+  image:
+    name: Build and push to GHCR
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # arm64 so the image runs natively on Apple Silicon
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish multi-arch image
-        if: github.event_name == 'push'
-        uses: docker/build-push-action@v6
+      # release tag (v1.2.3) for pinning, commit SHA for tracing, latest = newest release
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=tag
+            type=sha
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+      - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository }}:latest
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
